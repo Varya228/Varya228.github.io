@@ -29,6 +29,13 @@
     <button id="logout" style="display: none;">Выйти из аккаунта</button>
 
     <p id="out"></p>
+
+    <!-- Блок чата (виден только авторизованным) -->
+    <div id="chat-section" style="display: none; width: 100%;">
+      <div id="messages-container" style="max-height: 250px; overflow-y: auto; margin-bottom: 15px;"></div>
+      <input type="text" id="msg-text" placeholder="Напишите сообщение..." />
+      <button id="send-btn">Отправить</button>
+    </div>
   </div>
 
   <script type="module">
@@ -42,6 +49,13 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { 
+      getDatabase, 
+      ref, 
+      push, 
+      set, 
+      onValue 
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
@@ -56,6 +70,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getDatabase(app);
 
     const showError = (error) => {
       document.getElementById("out").textContent = "Ошибка: " + error.code;
@@ -65,6 +80,7 @@
     onAuthStateChanged(auth, (user) => {
       const authContainer = document.getElementById("auth-container");
       const logoutBtn = document.getElementById("logout");
+      const chatSection = document.getElementById("chat-section");
       const out = document.getElementById("out");
       const greeting = document.getElementById("greeting");
 
@@ -73,12 +89,52 @@
         out.textContent = "Вы вошли как: " + (user.displayName || user.email || user.uid);
         authContainer.style.display = "none";
         logoutBtn.style.display = "block";
+        chatSection.style.display = "block"; // Показываем чат
       } else {
         greeting.textContent = "ПРИВЕТ";
         out.textContent = "";
         authContainer.style.display = "block";
         logoutBtn.style.display = "none";
+        chatSection.style.display = "none";  // Скрываем чат
       }
+    });
+
+    // Запись сообщений в БД
+    document.getElementById("send-btn").onclick = async () => {
+      const textInput = document.getElementById("msg-text");
+      const user = auth.currentUser;
+      if (!user || !textInput.value.trim()) return;
+
+      try {
+        const messagesRef = ref(db, "messages");
+        const newMessageRef = push(messagesRef);
+        await set(newMessageRef, {
+          sender: user.displayName || user.email || "Юзер GitHub",
+          text: textInput.value,
+          timestamp: Date.now(),
+          uid: user.uid
+        });
+        textInput.value = "";
+      } catch (e) {
+        alert("Ошибка отправки: " + e.message);
+      }
+    };
+
+    // Чтение сообщений из БД в реальном времени
+    const messagesRef = ref(db, "messages");
+    onValue(messagesRef, (snapshot) => {
+      const container = document.getElementById("messages-container");
+      container.innerHTML = "";
+      const data = snapshot.val();
+      if (!data) return;
+
+      Object.values(data).forEach((msg) => {
+        const item = document.createElement("div");
+        item.className = "message-item";
+        item.innerHTML = `<strong>${msg.sender}:</strong> ${msg.text}`;
+        container.appendChild(item);
+      });
+      container.scrollTop = container.scrollHeight; // Скролл вниз
     });
 
     // 1. Google
@@ -105,4 +161,4 @@
   </script>
 </body>
 </html>
-
+   
