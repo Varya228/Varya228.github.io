@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tink</title>
   <style>
-   body {
+   /* Добавь это в самое начало файла style.css вместо старого правила body */
+html, body {
+  height: 100%; /* Растягивает страницу на всю высоту экрана */
+  margin: 0;
+  padding: 0;
+}
+
+body {
   font-family: sans-serif;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  margin: 0;
-  background-color: #fff0f5; /* Нежно-розовый фон страницы */
+  align-items: center;     /* Центрирование по горизонтали */
+  justify-content: center;    /* Центрирование по вертикали */
+  background-color: #fff0f5; /* Нежно-розовый фон */
   color: #5c3a40;
+}
+
 }
 
 .container {
