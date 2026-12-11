@@ -1,11 +1,4 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tink</title>
-  <style>
-   /* Добавь это в самое начало файла style.css вместо старого правила body */
+
 html, body {
   height: 100%; /* Растягивает страницу на всю высоту экрана */
   margin: 0;
@@ -18,7 +11,7 @@ body {
   flex-direction: column;
   align-items: center;     /* Центрирование по горизонтали */
   justify-content: center;    /* Центрирование по вертикали */
-  background-color: #fff0f5; /* Нежно-розовый фон */
+  background-color: #fff0f5; /* Нежно-розовый фон страницы */
   color: #5c3a40;
 }
 
@@ -30,6 +23,7 @@ body {
   max-width: 420px;
 }
 
+/* Большой заголовок по центру */
 h1 {
   font-size: 3.5rem;
   font-weight: 900;
@@ -39,6 +33,7 @@ h1 {
   color: #ff69b4; /* Розовый акцент */
 }
 
+/* Крупные поля ввода по центру */
 input {
   width: 100%;
   box-sizing: border-box;
@@ -57,6 +52,7 @@ input:focus {
   border-color: #ff69b4;
 }
 
+/* Большие кнопки с плавной физической анимацией нажатия */
 button {
   width: 100%;
   padding: 18px;
@@ -70,21 +66,21 @@ button {
   color: #5c3a40;
   box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
   
-  /* Анимация плавности для наведения и нажатия */
+  /* Плавный переход */
   transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), 
               background-color 0.2s, 
               box-shadow 0.2s;
   -webkit-tap-highlight-color: transparent; 
 }
 
-/* Эффект наведения */
+/* Анимация при наведении */
 button:hover {
   background-color: #ffb6c1;
   transform: translateY(-3px);
   box-shadow: 0 8px 20px rgba(255, 182, 193, 0.6);
 }
 
-/* Эффект клика (сжатие) */
+/* Анимация при клике */
 button:active {
   transform: translateY(1px) scale(0.95);
   box-shadow: 0 2px 6px rgba(255, 182, 193, 0.3);
