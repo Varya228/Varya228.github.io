@@ -1,63 +1,75 @@
-body {
-    background: radial-gradient(circle at top, #1a0b2e, #000);
-    color: #fff;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    margin: 0;
-    padding: 20px;
-  }
-  h1 {
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    color: #ffd700;
-    text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-  }
-  .slot-container {
+<style>
+  body {
+    font-family: sans-serif;
     display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin: 40px auto;
-    width: fit-content;
+    height: 100vh;
+    margin: 0;
+    background-color: #f4f6f9;
   }
-  .reel {
-    width: 80px;
-    height: 120px;
-    border: 3px solid #ffd700;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.4);
-    overflow: hidden;
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+
+  #auth-container {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 300px;
   }
-  .reel span {
-    display: block;
-    height: 120px;
-    line-height: 120px;
-    font-size: 60px;
-  }
+
   button {
-    padding: 15px 30px;
-    font-size: 18px;
-    background: #ffd700;
-    color: #000;
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
     border: none;
     border-radius: 6px;
-    cursor: pointer;
     font-weight: bold;
-    transition: transform 0.1s, box-shadow 0.2s;
-  }
-  button:active {
-    transform: scale(0.95);
-  }
-  button:hover {
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
-  }
-  #result {
-    margin-top: 20px;
-    font-size: 20px;
-    min-height: 30px;
-  }
-  .warning {
-    margin-top: 30px;
+    cursor: pointer;
     font-size: 14px;
-    color: #aaa;
+    transition: opacity 0.2s;
   }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  #login-github {
+    background-color: #24292e;
+    color: white;
+  }
+
+  #login-google {
+    background-color: #4285f4;
+    color: white;
+  }
+
+  #login-email {
+    background-color: #28a745;
+    color: white;
+  }
+
+  #logout {
+    background-color: #dc3545;
+    color: white;
+    width: auto;
+    min-width: 150px;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  #out {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #333;
+  }
+</style>
