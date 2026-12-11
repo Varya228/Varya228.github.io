@@ -1,75 +1,208 @@
-<style>
-  body {
-    font-family: sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    margin: 0;
-    background-color: #f4f6f9;
-  }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tink</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #fff0f5; /* Нежно-розовый фон страницы */
+      color: #5c3a40;
+    }
 
-  #auth-container {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    text-align: center;
-    width: 300px;
-  }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 90%;
+      max-width: 420px;
+    }
 
-  button {
-    width: 100%;
-    padding: 12px;
-    margin: 6px 0;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 14px;
-    transition: opacity 0.2s;
-  }
+    /* Большой заголовок ровно по центру */
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 25px;
+      text-align: center;
+      letter-spacing: 3px;
+      color: #ff69b4; /* Розовый акцент */
+    }
 
-  button:hover {
-    opacity: 0.9;
-  }
+    /* Большие поля ввода по центру */
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 18px;
+      margin: 10px 0;
+      border: 3px solid #ffb6c1;
+      border-radius: 35px;
+      font-size: 18px;
+      text-align: center;
+      outline: none;
+      background-color: #ffffff;
+      transition: border-color 0.3s;
+    }
 
-  #login-github {
-    background-color: #24292e;
-    color: white;
-  }
+    input:focus {
+      border-color: #ff69b4;
+    }
 
-  #login-google {
-    background-color: #4285f4;
-    color: white;
-  }
+    /* Большие нежно-розовые кнопки */
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 35px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #ffd1dc; /* Нежно-розовый */
+      color: #5c3a40;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+      transition: transform 0.1s, background-color 0.3s;
+    }
 
-  #login-email {
-    background-color: #28a745;
-    color: white;
-  }
+    button:hover {
+      background-color: #ffb6c1; /* Чуть темнее при наведении */
+      transform: scale(1.02);
+    }
 
-  #logout {
-    background-color: #dc3545;
-    color: white;
-    width: auto;
-    min-width: 150px;
-  }
+    .divider {
+      margin: 20px 0 10px 0;
+      font-size: 14px;
+      color: #b08d93;
+      text-align: center;
+    }
 
-  input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    margin: 6px 0;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
-  }
+    #out {
+      font-size: 20px;
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
 
-  #out {
-    margin-top: 15px;
-    font-weight: bold;
-    color: #333;
-  }
-</style>
+  <div class="container">
+    <!-- Большое приветствие по центру -->
+    <h1 id="greeting">ПРИВЕТ</h1>
+
+    <!-- Форма авторизации -->
+    <div id="auth-container" style="width: 100%;">
+      <input type="email" id="email" placeholder="Введи Email" />
+      <input type="password" id="password" placeholder="Введи Пароль" />
+      
+      <button id="login-email">Войти по Email</button>
+      
+      <div class="divider">или войти через</div>
+      
+      <!-- Авторизация Google и GitHub снизу -->
+      <button id="login-google">Войти через Google</button>
+      <button id="login-github">Войти через GitHub</button>
+    </div>
+
+    <!-- Кнопка выхода -->
+    <button id="logout" style="display: none;">Выйти из аккаунта</button>
+
+    <p id="out"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { 
+      getAuth, 
+      GithubAuthProvider, 
+      GoogleAuthProvider, 
+      signInWithPopup, 
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
+      authDomain: "tink-6567c.firebaseapp.com",
+      databaseURL: "https://tink-6567c-default-rtdb.firebaseio.com",
+      projectId: "tink-6567c",
+      storageBucket: "tink-6567c.firebasestorage.app",
+      messagingSenderId: "936605913462",
+      appId: "1:936605913462:web:bf5dd2f96fa5f6e2212a57",
+      measurementId: "G-VBBMBPBCC3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const showError = (error) => {
+      document.getElementById("out").textContent = "Ошибка: " + error.code;
+    };
+
+    // Слушатель состояния
+    onAuthStateChanged(auth, (user) => {
+      const authContainer = document.getElementById("auth-container");
+      const logoutBtn = document.getElementById("logout");
+      const out = document.getElementById("out");
+      const greeting = document.getElementById("greeting");
+
+      if (user) {
+        greeting.textContent = "РАДЫ ВИДЕТЬ!";
+        out.textContent = "Вы вошли как: " + (user.displayName || user.email || user.uid);
+        authContainer.style.display = "none";
+        logoutBtn.style.display = "block";
+      } else {
+        greeting.textContent = "ПРИВЕТ";
+        out.textContent = "";
+        authContainer.style.display = "block";
+        logoutBtn.style.display = "none";
+      }
+    });
+
+    // 1. Google
+    document.getElementById("login-google").onclick = async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        showError(e);
+      }
+    };
+
+    // 2. GitHub
+    document.getElementById("login-github").onclick = async () => {
+      try {
+        await signInWithPopup(auth, new GithubAuthProvider());
+      } catch (e) {
+        showError(e);
+      }
+    };
+
+    // 3. Email
+    document.getElementById("login-email").onclick = async () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (e) {
+        showError(e);
+      }
+    };
+
+    // 4. Выход
+    document.getElementById("logout").onclick = async () => {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        showError(e);
+      }
+    };
+  </script>
+</body>
+</html>
