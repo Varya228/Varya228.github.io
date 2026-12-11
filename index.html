@@ -1,10 +1,23 @@
-<button id="login">Войти через GitHub</button>
+<button id="login-github">Войти через GitHub</button>
+<button id="login-google">Войти через Google</button>
+
+<div style="margin-top: 15px;">
+  <input type="email" id="email" placeholder="Email" />
+  <input type="password" id="password" placeholder="Пароль" />
+  <button id="login-email">Войти по Email</button>
+</div>
+
 <p id="out"></p>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getAuth, GithubAuthProvider, signInWithPopup }
-    from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { 
+    getAuth, 
+    GithubAuthProvider, 
+    GoogleAuthProvider, 
+    signInWithPopup, 
+    signInWithEmailAndPassword 
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
@@ -20,13 +33,44 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
-  document.getElementById("login").onclick = async () => {
+  const showUser = (user) => {
+    document.getElementById("out").textContent =
+      "Вошли как: " + (user.displayName || user.email || user.uid);
+  };
+
+  const showError = (error) => {
+    document.getElementById("out").textContent = "Ошибка: " + error.code;
+  };
+
+  // 1. Вход через GitHub
+  document.getElementById("login-github").onclick = async () => {
     try {
       const res = await signInWithPopup(auth, new GithubAuthProvider());
-      document.getElementById("out").textContent =
-        "Вошли как " + (res.user.displayName || res.user.uid);
+      showUser(res.user);
     } catch (e) {
-      document.getElementById("out").textContent = e.code;
+      showError(e);
+    }
+  };
+
+  // 2. Вход через Google
+  document.getElementById("login-google").onclick = async () => {
+    try {
+      const res = await signInWithPopup(auth, new GoogleAuthProvider());
+      showUser(res.user);
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  // 3. Вход через Email и Пароль
+  document.getElementById("login-email").onclick = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    try {
+      const res = await signInWithEmailAndPassword(auth, email, password);
+      showUser(res.user);
+    } catch (e) {
+      showError(e);
     }
   };
 </script>
