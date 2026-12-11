@@ -1,10 +1,34 @@
-<button id="login">Войти через GitHub</button>
+<!-- Контейнер с кнопками и полями авторизации -->
+<div id="auth-container">
+  <button id="login-github">Войти через GitHub</button>
+  <button id="login-google">Войти через Google</button>
+  
+  <div style="margin-top: 15px;">
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Пароль" />
+    <br><br>
+    <button id="login-email">Войти по Email</button>
+    <button id="register-email">Создать аккаунт</button>
+  </div>
+</div>
+
+<!-- Кнопка выхода (появляется только после входа) -->
+<button id="logout" style="display: none; margin-top: 15px;">Выйти из аккаунта</button>
+
 <p id="out"></p>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getAuth, GithubAuthProvider, signInWithPopup }
-    from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { 
+    getAuth, 
+    GithubAuthProvider, 
+    GoogleAuthProvider, 
+    signInWithPopup, 
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
@@ -20,13 +44,75 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
-  document.getElementById("login").onclick = async () => {
+  // Следим за статусом входа пользователя (показываем нужные кнопки)
+  onAuthStateChanged(auth, (user) => {
+    const authContainer = document.getElementById("auth-container");
+    const logoutBtn = document.getElementById("logout");
+    const out = document.getElementById("out");
+
+    if (user) {
+      // Пользователь вошел
+      out.textContent = "Вошли как: " + (user.displayName || user.email || user.uid);
+      authContainer.style.display = "none";
+      logoutBtn.style.display = "block";
+    } else {
+      // Пользователь вышел
+      out.textContent = "Вы не вошли в систему.";
+      authContainer.style.display = "block";
+      logoutBtn.style.display = "none";
+    }
+  });
+
+  const handleError = (e) => {
+    document.getElementById("out").textContent = "Ошибка: " + e.code;
+  };
+
+  // 1. Вход через GitHub
+  document.getElementById("login-github").onclick = async () => {
     try {
-      const res = await signInWithPopup(auth, new GithubAuthProvider());
-      document.getElementById("out").textContent =
-        "Вошли как " + (res.user.displayName || res.user.uid);
+      await signInWithPopup(auth, new GithubAuthProvider());
     } catch (e) {
-      document.getElementById("out").textContent = e.code;
+      handleError(e);
+    }
+  };
+
+  // 2. Вход через Google
+  document.getElementById("login-google").onclick = async () => {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      handleError(e);
+    }
+  };
+
+  // 3. Вход через Email/Пароль
+  document.getElementById("login-email").onclick = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+      handleError(e);
+    }
+  };
+
+  // 4. Регистрация нового аккаунта по Email/Паролю
+  document.getElementById("register-email").onclick = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+      handleError(e);
+    }
+  };
+
+  // 5. Выход из аккаунта
+  document.getElementById("logout").onclick = async () => {
+    try {
+      await signOut(auth);
+    } catch (e) {
+      handleError(e);
     }
   };
 </script>
